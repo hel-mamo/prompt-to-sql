@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from services.sql_generator import generate_sql
+from schemas.database import DatabaseConfig, GenerateSQLRequest
+from services.schema_service import extract_schema, schema_to_text
+from services.connection_service import create_db_engine
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import os
 from dotenv import load_dotenv
@@ -27,6 +31,26 @@ app.add_middleware(
 )
 
 
+@app.post("/sql/generate")
+def sql_generate(
+    request: GenerateSQLRequest
+):
+
+    engine = create_db_engine(
+        request.database_config
+    )
+
+    sql = generate_sql(
+        request.question,
+        engine
+    )
+
+    print("Generated SQL:", sql)
+
+    return {
+        "sql": sql
+    }
+
 
 @app.get("/health")
 def health():
@@ -49,6 +73,34 @@ def ai_test():
     return {
         "response": answer
     }
+
+@app.post("/database/test")
+def test_database(config: DatabaseConfig):
+
+    try:
+        engine = create_db_engine(config)
+
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+
+        return {
+            "status": "connected"
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database connection failed: {str(e)}"
+        )
+
+@app.post("/database/schema")
+def get_schema(config: DatabaseConfig):
+
+    engine = create_db_engine(config)
+
+    return schema_to_text(
+        extract_schema(engine)
+    )
 
 if __name__ == "__main__":
     import uvicorn
