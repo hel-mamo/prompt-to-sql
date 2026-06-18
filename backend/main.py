@@ -1,5 +1,5 @@
 from services.sql_generator import generate_sql
-from schemas.database import DatabaseConfig, GenerateSQLRequest
+from schemas.database import DatabaseConfig, ExecuteSQLRequest, GenerateSQLRequest
 from services.schema_service import extract_schema, schema_to_text
 from services.connection_service import create_db_engine
 from fastapi import FastAPI, HTTPException
@@ -7,6 +7,9 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 from dotenv import load_dotenv
 from sqlalchemy import text
+from services.sql_validator import  validate_sql
+from services.query_executor import execute_query
+
 
 from core.database import engine
 from services.openrouter import ask_llm
@@ -101,6 +104,42 @@ def get_schema(config: DatabaseConfig):
     return schema_to_text(
         extract_schema(engine)
     )
+
+@app.post("/sql/execute")
+def execute_sql(
+    request: ExecuteSQLRequest
+):
+
+    try:
+
+        engine = create_db_engine(
+            request.database_config
+        )
+
+        sql = generate_sql(
+            request.question,
+            engine
+        )
+
+        validate_sql(sql)
+
+        rows = execute_query(
+            engine,
+            sql
+        )
+
+        return {
+            "sql": sql,
+            "row_count": len(rows),
+            "data": rows
+        }
+
+    except Exception as e:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
 
 if __name__ == "__main__":
     import uvicorn

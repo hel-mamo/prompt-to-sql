@@ -12,3 +12,8 @@ class DatabaseConfig(BaseModel):
 class GenerateSQLRequest(BaseModel):
     question: str
     database_config: DatabaseConfig
+
+
+class ExecuteSQLRequest(BaseModel):
+    question: str
+    database_config: DatabaseConfig
