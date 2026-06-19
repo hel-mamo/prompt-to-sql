@@ -1,0 +1,71 @@
+# Implementation Plan - Add `querymind_app` Database & Query Logging
+
+This plan outlines the implementation of the `querymind_app` database, the `queries` table for execution history, logging prompts/SQL queries, and displaying them dynamically in the frontend sidebar.
+
+## User Review Required
+
+> [!IMPORTANT]
+> The backend will automatically create the `querymind_app` database and its `queries` table on startup.
+> - We will parse the existing `DATABASE_URL` to connect to PostgreSQL, create the `querymind_app` database (if missing), and ensure the tables exist.
+> - The application will log every SQL generation and execution event (including execution times and row counts) into the table.
+> - We will expose APIs for query history and saving/bookmarking queries, replacing the hardcoded sidebar data in the frontend.
+
+## Proposed Changes
+
+### Backend Changes
+
+#### [MODIFY] [database.py](file:///c:/Users/Houssam/Documents/prompt-to-sql/backend/core/database.py)
+- Import `make_url` and `text` from SQLAlchemy.
+- Implement `initialize_querymind_db()` to:
+  1. Connect to base postgres instance.
+  2. Execute `CREATE DATABASE querymind_app` if it does not exist.
+  3. Connect to `querymind_app` database.
+  4. Create `queries` table with the requested UUID schema.
+- Define a `querymind_engine` and session factory (`QueryMindSessionLocal`) pointing to the newly created database.
+
+#### [MODIFY] [main.py](file:///c:/Users/Houssam/Documents/prompt-to-sql/backend/main.py)
+- Add a startup event handler `startup_event` to call `initialize_querymind_db()`.
+- Update `/sql/generate` to log generated SQL to the `queries` table (creating a record with a new UUID, database name, and is_saved = false).
+- Update `/sql/execute` to log executed queries, recording the row count and measuring query execution time in milliseconds.
+- Implement history and saved query APIs:
+  - `GET /queries/history`: Returns list of queries ordered by `created_at DESC`.
+  - `POST /queries/{query_id}/save`: Marks a query as saved (`is_saved = True` and sets a name).
+  - `DELETE /queries/{query_id}/save`: Unmarks a query.
+  - `GET /queries/saved`: Returns only saved/bookmarked queries.
+
+---
+
+### Frontend Changes
+
+#### [MODIFY] [api.ts](file:///c:/Users/Houssam/Documents/prompt-to-sql/frontend/services/api.ts)
+- Add frontend API client functions:
+  - `fetchQueryHistory()` -> `GET /queries/history`
+  - `fetchSavedQueries()` -> `GET /queries/saved`
+  - `saveQuery(id, name)` -> `POST /queries/{id}/save`
+  - `unsaveQuery(id)` -> `DELETE /queries/{id}/save`
+
+#### [MODIFY] [page.tsx](file:///c:/Users/Houssam/Documents/prompt-to-sql/frontend/app/page.tsx)
+- Define states for `history` and `savedQueries`.
+- Fetch history and saved queries on initial load and after successful query execution.
+- Implement handler to load a past query into the interface (sets connection, inputs, sql, results).
+- Pass query history, saved queries, and load handlers to the `Sidebar` component.
+
+#### [MODIFY] [Sidebar.tsx](file:///c:/Users/Houssam/Documents/prompt-to-sql/frontend/components/Sidebar.tsx)
+- Redesign properties to accept actual `history` and `savedQueries` arrays.
+- Render history list dynamically.
+- Handle click events to reload query details.
+- Render relative time strings (e.g. "5m ago", "1h ago") or simplified timestamps.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Run backend compilation checks and dependency checks.
+
+### Manual Verification
+- Start the backend and verify console outputs: confirm `querymind_app` database and `queries` table creation.
+- Start the frontend, connect to a database, and execute a natural language prompt.
+- Confirm the query execution displays in the Sidebar's history.
+- Bookmark the query and verify it appears under "Saved Queries".
+- Reload the browser, check that history persists, and click a history item to reload it.

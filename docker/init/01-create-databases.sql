@@ -1,0 +1,1 @@
+CREATE DATABASE sample_sales_db;
