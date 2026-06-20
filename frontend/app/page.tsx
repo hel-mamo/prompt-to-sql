@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { generateSQL, executeSQLQuery, testDatabaseConnection } from "@/services/api";
+import {
+  generateSQL,
+  executeSQLQuery,
+  testDatabaseConnection,
+  fetchQueryHistory,
+  fetchSavedQueries,
+  saveQuery,
+  unsaveQuery,
+} from "@/services/api";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import DatabaseConnection from "@/components/DatabaseConnection";
@@ -10,6 +18,18 @@ import GeneratedSQL from "@/components/GeneratedSQL";
 import ResultsTable from "@/components/ResultsTable";
 import Stepper from "@/components/Stepper";
 import Toast from "@/components/Toast";
+
+export interface QueryItem {
+  id: string;
+  question: string;
+  generated_sql: string;
+  database_name: string;
+  row_count: number;
+  execution_time_ms: number;
+  is_saved: boolean;
+  saved_name?: string;
+  created_at: string;
+}
 
 export default function Home() {
   const [isConnected, setIsConnected] = useState(false);
@@ -31,6 +51,26 @@ export default function Home() {
   const [currentStep, setCurrentStep] = useState(1);
   const [connectionError, setConnectionError] = useState("");
   const [showPasswordField, setShowPasswordField] = useState(false);
+
+  // Query logging states
+  const [history, setHistory] = useState<QueryItem[]>([]);
+  const [savedQueries, setSavedQueries] = useState<QueryItem[]>([]);
+  const [activeQueryId, setActiveQueryId] = useState<string | null>(null);
+
+  const loadHistory = async () => {
+    try {
+      const histData = await fetchQueryHistory();
+      const savedData = await fetchSavedQueries();
+      setHistory(histData);
+      setSavedQueries(savedData);
+    } catch (err) {
+      console.error("Failed to load query history:", err);
+    }
+  };
+
+  useEffect(() => {
+    loadHistory();
+  }, []);
 
   const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
     setToast({ message, type });
@@ -85,9 +125,13 @@ export default function Home() {
     try {
       const response = await generateSQL(question, dbConfig);
       setGeneratedSQL(response.sql);
+      if (response.id) {
+        setActiveQueryId(response.id);
+      }
       setSqlGenerated(true);
       setCurrentStep(3);
       showToast("SQL generated", "success");
+      await loadHistory();
     } catch (err) {
       showToast("Failed to generate SQL: " + (err as Error).message, "error");
     } finally {
@@ -103,12 +147,54 @@ export default function Home() {
       const response = await executeSQLQuery(question, dbConfig);
       setGeneratedSQL(response.sql);
       setQueryResults(response.data);
+      if (response.id) {
+        setActiveQueryId(response.id);
+      }
       setCurrentStep(4);
       showToast(`Query executed · ${response.row_count} rows returned`, "success");
+      await loadHistory();
     } catch (err) {
       showToast("Query failed: " + (err as Error).message, "error");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSelectQuery = (query: QueryItem) => {
+    setQuestion(query.question);
+    setGeneratedSQL(query.generated_sql);
+    setSqlGenerated(true);
+    setQueryResults(null);
+    setActiveQueryId(query.id);
+
+    if (query.database_name) {
+      setDbConfig((prev) => ({
+        ...prev,
+        database: query.database_name,
+      }));
+    }
+
+    setCurrentStep(3);
+    showToast("Loaded query from history", "info");
+  };
+
+  const handleSaveQuery = async (id: string, name: string) => {
+    try {
+      await saveQuery(id, name);
+      showToast("Query bookmarked", "success");
+      await loadHistory();
+    } catch (err) {
+      showToast("Failed to save query: " + (err as Error).message, "error");
+    }
+  };
+
+  const handleUnsaveQuery = async (id: string) => {
+    try {
+      await unsaveQuery(id);
+      showToast("Removed bookmark", "info");
+      await loadHistory();
+    } catch (err) {
+      showToast("Failed to unsave query: " + (err as Error).message, "error");
     }
   };
 
@@ -117,6 +203,7 @@ export default function Home() {
     setGeneratedSQL("");
     setSqlGenerated(false);
     setQueryResults(null);
+    setActiveQueryId(null);
     setCurrentStep(isConnected ? 2 : 1);
     showToast("Started a new query", "info");
   };
@@ -126,8 +213,16 @@ export default function Home() {
       <div className="bg-grid"></div>
       <div className="bg-glow"></div>
 
-      {/* Sidebar */}
-      <Sidebar isConnected={isConnected} onNewQuery={handleNewQuery} />
+      <Sidebar
+        isConnected={isConnected}
+        onNewQuery={handleNewQuery}
+        history={history}
+        savedQueries={savedQueries}
+        activeQueryId={activeQueryId}
+        onSelectQuery={handleSelectQuery}
+        onSaveQuery={handleSaveQuery}
+        onUnsaveQuery={handleUnsaveQuery}
+      />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">

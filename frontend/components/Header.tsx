@@ -27,7 +27,7 @@ export default function Header({ isConnected, dbName }: HeaderProps) {
         <div className="relative">
           <button
             onClick={() => setShowDbSelector(!showDbSelector)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_rgba(0,0,0,1)] hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_rgba(0,0,0,1)] active:translate-y-0 active:shadow-[1px_1px_0px_rgba(0,0,0,1)] transition-all font-mono text-sm font-bold text-black"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_rgba(0,0,0,1)] hover:bg-gray-50 transition-all font-mono text-sm font-bold text-black"
           >
             <Database className="w-4 h-4 text-black" />
             <span className="text-xs sm:text-sm">{isConnected ? dbName || "Connected" : "No database"}</span>
@@ -35,7 +35,7 @@ export default function Header({ isConnected, dbName }: HeaderProps) {
           </button>
 
           {showDbSelector && (
-            <div className="absolute top-[110%] left-0 w-56 card p-1.5 z-50 bg-white">
+            <div className="absolute top-[125%] left-0 w-56 p-1.5 z-50 bg-white border-2 border-black rounded-2xl shadow-[4px_4px_0px_rgba(0,0,0,1)]">
               <div className="px-2.5 py-1.5 text-xs font-mono text-black font-bold rounded-md hover:bg-teal cursor-pointer border border-transparent hover:border-black transition-all">
                 production_db
               </div>
@@ -49,9 +49,8 @@ export default function Header({ isConnected, dbName }: HeaderProps) {
 
       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
         <span
-          className={`pill hidden sm:inline-flex ${
-            isConnected ? "pill-success" : "pill-danger"
-          }`}
+          className={`pill hidden sm:inline-flex ${isConnected ? "pill-success" : "pill-danger"
+            }`}
         >
           <span className="pill-dot" /> {isConnected ? "Connected" : "Disconnected"}
         </span>

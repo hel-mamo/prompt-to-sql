@@ -1,12 +1,57 @@
 import React, { useState } from "react";
 import { Plus, MessageSquare, Star, Database, Settings } from "lucide-react";
 
+export interface QueryItem {
+  id: string;
+  question: string;
+  generated_sql: string;
+  database_name: string;
+  row_count: number;
+  execution_time_ms: number;
+  is_saved: boolean;
+  saved_name?: string;
+  created_at: string;
+}
+
 interface SidebarProps {
   isConnected: boolean;
   onNewQuery: () => void;
+  history: QueryItem[];
+  savedQueries: QueryItem[];
+  activeQueryId: string | null;
+  onSelectQuery: (query: QueryItem) => void;
+  onSaveQuery: (id: string, name: string) => Promise<void>;
+  onUnsaveQuery: (id: string) => Promise<void>;
 }
 
-export default function Sidebar({ isConnected, onNewQuery }: SidebarProps) {
+function formatRelativeTime(dateString: string): string {
+  try {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHrs = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHrs / 24);
+
+    if (diffMins < 1) return "now";
+    if (diffMins < 60) return `${diffMins}m`;
+    if (diffHrs < 24) return `${diffHrs}h`;
+    return `${diffDays}d`;
+  } catch (err) {
+    return "";
+  }
+}
+
+export default function Sidebar({
+  isConnected,
+  onNewQuery,
+  history,
+  savedQueries,
+  activeQueryId,
+  onSelectQuery,
+  onSaveQuery,
+  onUnsaveQuery,
+}: SidebarProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
@@ -50,24 +95,88 @@ export default function Sidebar({ isConnected, onNewQuery }: SidebarProps) {
         <nav className="flex-1 overflow-y-auto px-3.5 pb-4">
           <div className="nav-section-title text-black">Query History</div>
           <div className="space-y-2">
-            <a href="#" className="nav-link active">
-              <MessageSquare className="w-4 h-4 flex-shrink-0 text-black" />
-              <span className="truncate flex-1 text-black">Top customers by revenue</span>
-              <span className="text-[0.68rem] text-black font-bold bg-[#ffffff] border border-black px-1.5 py-0.5 rounded-full flex-shrink-0">2m</span>
-            </a>
-            <a href="#" className="nav-link">
-              <MessageSquare className="w-4 h-4 flex-shrink-0 text-black" />
-              <span className="truncate flex-1 text-black">Monthly sales trend</span>
-              <span className="text-[0.68rem] text-gray-500 font-bold flex-shrink-0">1h</span>
-            </a>
+            {history.length === 0 ? (
+              <p className="text-xs text-gray-400 font-bold px-3.5 py-2 font-mono">No history yet</p>
+            ) : (
+              history.map((item) => {
+                const isActive = item.id === activeQueryId;
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => {
+                      onSelectQuery(item);
+                      setIsMobileOpen(false);
+                    }}
+                    className={`nav-link group relative pr-10 ${isActive ? "active" : ""}`}
+                  >
+                    <MessageSquare className="w-4 h-4 flex-shrink-0 text-black" />
+                    <span className="truncate flex-1 text-black text-xs font-mono">{item.question}</span>
+                    <span className={`text-[0.68rem] font-bold px-1.5 py-0.5 rounded-full border border-black flex-shrink-0 absolute right-2.5 top-1/2 -translate-y-1/2 group-hover:hidden ${
+                      isActive ? "bg-white text-black" : "text-gray-500 bg-white"
+                    }`}>
+                      {formatRelativeTime(item.created_at)}
+                    </span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (item.is_saved) {
+                          onUnsaveQuery(item.id);
+                        } else {
+                          const name = window.prompt("Name this query:", item.question);
+                          if (name) {
+                            onSaveQuery(item.id, name);
+                          }
+                        }
+                      }}
+                      className="hidden group-hover:flex items-center justify-center p-1 absolute right-2 top-1/2 -translate-y-1/2 hover:scale-110 transition-transform bg-white border border-black rounded-md"
+                      title={item.is_saved ? "Remove bookmark" : "Save query"}
+                    >
+                      <Star
+                        className={`w-3 h-3 stroke-black stroke-2 ${
+                          item.is_saved ? "fill-[#fef08a] text-[#fef08a]" : "text-gray-400 fill-transparent"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              })
+            )}
           </div>
 
           <div className="nav-section-title text-black">Saved Queries</div>
           <div className="space-y-2">
-            <a href="#" className="nav-link">
-              <Star className="w-4 h-4 flex-shrink-0 text-[#fef08a] fill-[#fef08a] stroke-black stroke-2" />
-              <span className="truncate flex-1 text-black">Weekly revenue digest</span>
-            </a>
+            {savedQueries.length === 0 ? (
+              <p className="text-xs text-gray-400 font-bold px-3.5 py-2 font-mono">No saved queries</p>
+            ) : (
+              savedQueries.map((item) => {
+                const isActive = item.id === activeQueryId;
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => {
+                      onSelectQuery(item);
+                      setIsMobileOpen(false);
+                    }}
+                    className={`nav-link group relative pr-10 ${isActive ? "active" : ""}`}
+                  >
+                    <Star className="w-4 h-4 flex-shrink-0 text-[#fef08a] fill-[#fef08a] stroke-black stroke-2" />
+                    <span className="truncate flex-1 text-black text-xs font-mono">
+                      {item.saved_name || item.question}
+                    </span>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onUnsaveQuery(item.id);
+                      }}
+                      className="hidden group-hover:flex items-center justify-center p-1 absolute right-2 top-1/2 -translate-y-1/2 hover:scale-110 transition-transform bg-white border border-black rounded-md"
+                      title="Remove bookmark"
+                    >
+                      <span className="text-[10px] font-bold text-red-500">✕</span>
+                    </button>
+                  </div>
+                );
+              })
+            )}
           </div>
 
           <div className="nav-section-title text-black">Database Connections</div>

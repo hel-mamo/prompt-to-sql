@@ -11,12 +11,23 @@ from services.sql_validator import  validate_sql
 from services.query_executor import execute_query
 
 
-from core.database import engine
+import uuid
+from core.database import engine, QueryMindSessionLocal, initialize_querymind_db
+from models.query import QueryLog
+from pydantic import BaseModel
 from services.openrouter import ask_llm
+from contextlib import asynccontextmanager
 
 load_dotenv()
 
-app = FastAPI(title="Prompt-to-SQL API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("🚀 Initializing querymind_app database and tables...")
+    initialize_querymind_db()
+    yield
+
+app = FastAPI(title="Prompt-to-SQL API", lifespan=lifespan)
+
 
 # Configure CORS - strip whitespace from origins
 allowed_origins_str = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
@@ -50,7 +61,29 @@ def sql_generate(
 
     print("Generated SQL:", sql)
 
+    # Log query generation
+    query_id = uuid.uuid4()
+    db = QueryMindSessionLocal()
+    try:
+        log_entry = QueryLog(
+            id=query_id,
+            question=request.question,
+            generated_sql=sql,
+            database_name=request.database_config.database,
+            row_count=0,
+            execution_time_ms=0,
+            is_saved=False
+        )
+        db.add(log_entry)
+        db.commit()
+    except Exception as e:
+        print(f"Error logging generated SQL: {e}")
+        db.rollback()
+    finally:
+        db.close()
+
     return {
+        "id": str(query_id),
         "sql": sql
     }
 
@@ -111,7 +144,6 @@ def execute_sql(
 ):
 
     try:
-
         engine = create_db_engine(
             request.database_config
         )
@@ -123,23 +155,121 @@ def execute_sql(
 
         validate_sql(sql)
 
+        import time
+        start_time = time.time()
         rows = execute_query(
             engine,
             sql
         )
+        execution_time_ms = int((time.time() - start_time) * 1000)
+
+        # Log query execution
+        query_id = uuid.uuid4()
+        db = QueryMindSessionLocal()
+        try:
+            log_entry = QueryLog(
+                id=query_id,
+                question=request.question,
+                generated_sql=sql,
+                database_name=request.database_config.database,
+                row_count=len(rows),
+                execution_time_ms=execution_time_ms,
+                is_saved=False
+            )
+            db.add(log_entry)
+            db.commit()
+        except Exception as e:
+            print(f"Error logging executed query: {e}")
+            db.rollback()
+        finally:
+            db.close()
 
         return {
+            "id": str(query_id),
             "sql": sql,
             "row_count": len(rows),
             "data": rows
         }
 
     except Exception as e:
-
         raise HTTPException(
             status_code=400,
             detail=str(e)
         )
+
+class SaveQueryRequest(BaseModel):
+    name: str = None
+
+@app.get("/queries/history")
+def get_queries_history():
+    db = QueryMindSessionLocal()
+    try:
+        queries = db.query(QueryLog).order_by(QueryLog.created_at.desc()).all()
+        return queries
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        db.close()
+
+@app.post("/queries/{query_id}/save")
+def save_query(query_id: uuid.UUID, request: SaveQueryRequest = None, name: str = None):
+    db = QueryMindSessionLocal()
+    try:
+        query_log = db.query(QueryLog).filter(QueryLog.id == query_id).first()
+        if not query_log:
+            raise HTTPException(status_code=404, detail="Query not found")
+        
+        saved_name = name
+        if request and request.name:
+            saved_name = request.name
+            
+        query_log.is_saved = True
+        if saved_name:
+            query_log.saved_name = saved_name
+            
+        db.commit()
+        db.refresh(query_log)
+        return query_log
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        db.close()
+
+@app.delete("/queries/{query_id}/save")
+def unsave_query(query_id: uuid.UUID):
+    db = QueryMindSessionLocal()
+    try:
+        query_log = db.query(QueryLog).filter(QueryLog.id == query_id).first()
+        if not query_log:
+            raise HTTPException(status_code=404, detail="Query not found")
+        
+        query_log.is_saved = False
+        query_log.saved_name = None
+        
+        db.commit()
+        db.refresh(query_log)
+        return query_log
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        db.close()
+
+@app.get("/queries/saved")
+def get_saved_queries():
+    db = QueryMindSessionLocal()
+    try:
+        queries = db.query(QueryLog).filter(QueryLog.is_saved == True).order_by(QueryLog.created_at.desc()).all()
+        return queries
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        db.close()
 
 if __name__ == "__main__":
     import uvicorn

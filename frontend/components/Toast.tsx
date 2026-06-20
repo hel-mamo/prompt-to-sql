@@ -34,16 +34,16 @@ export default function Toast({ message, type }: ToastProps) {
 
   return (
     <div
-      className="fixed bottom-5 right-5 z-50 toast card flex items-center gap-2.5 px-4 py-3 text-sm font-bold max-w-xs bg-white text-black border-2 border-black shadow-[4px_4px_0px_rgba(0,0,0,1)]"
+      className="fixed bottom-4 left-0 right-0 mx-auto z-50 flex items-center gap-2 px-3 py-2 text-xs font-bold w-fit bg-white text-black border-2 border-black rounded-xl shadow-[2px_2px_0px_rgba(0,0,0,1)] whitespace-nowrap"
       style={{
         animation: "toastIn 0.22s ease-out",
       }}
     >
       <span
-        className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 border border-black shadow-[1px_1px_0px_rgba(0,0,0,1)]"
+        className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 border border-black shadow-[1px_1px_0px_rgba(0,0,0,1)]"
         style={{ background: c.bg }}
       >
-        <Icon className="w-4 h-4 text-black stroke-2" />
+        <Icon className="w-3 h-3 text-black stroke-2" />
       </span>
       <span>{message}</span>
     </div>
