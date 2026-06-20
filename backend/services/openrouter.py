@@ -5,30 +5,39 @@ from dotenv import load_dotenv
 load_dotenv()
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-print("Loaded OPENROUTER_API_KEY:", "Yes" if OPENROUTER_API_KEY else "No")
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-def ask_llm(prompt: str):
+
+def ask_llm(prompt: str, model: str = "nex-agi/nex-n2-pro:free") -> str:
+    headers = {
+        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Content-Type": "application/json",
+    }
+
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "user", "content": prompt}
+        ]
+    }
 
     response = requests.post(
-        "https://openrouter.ai/api/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {OPENROUTER_API_KEY}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": "nex-agi/nex-n2-pro:free",
-            "messages": [
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-        },
+        OPENROUTER_URL,
+        headers=headers,
+        json=payload,
         timeout=60
     )
+
+    # helpful for debugging
+    print("OpenRouter status:", response.status_code)
+    print("OpenRouter response:", response.text)
 
     response.raise_for_status()
 
     data = response.json()
+
+    # defensive parsing
+    if "choices" not in data:
+        raise ValueError(f"Unexpected OpenRouter response: {data}")
 
     return data["choices"][0]["message"]["content"]

@@ -427,7 +427,7 @@ h1, h2, h3, h4, h5, h6 {
 .step-node.active .step-circle {
   border-color: #000000;
   color: #000000;
-  background: #a1a8f7; /* Outflow Purple active */
+  background: var(--accent);
   transform: scale(1.05) translate(-1.5px, -1.5px);
   box-shadow: 4px 4px 0px 0px #000000;
 }

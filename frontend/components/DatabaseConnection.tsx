@@ -30,7 +30,7 @@ export default function DatabaseConnection({
     <section className="card p-5 sm:p-6 bg-white">
       <div className="flex items-start justify-between mb-5 gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border-2 border-black bg-[#a1a8f7] shadow-[2px_2px_0px_rgba(0,0,0,1)]">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border-2 border-black shadow-[2px_2px_0px_rgba(0,0,0,1)]" style={{ backgroundColor: "var(--accent)" }}>
             <Server className="w-4.5 h-4.5 text-black" />
           </div>
           <div>

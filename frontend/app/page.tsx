@@ -56,6 +56,7 @@ export default function Home() {
   const [history, setHistory] = useState<QueryItem[]>([]);
   const [savedQueries, setSavedQueries] = useState<QueryItem[]>([]);
   const [activeQueryId, setActiveQueryId] = useState<string | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const loadHistory = async () => {
     try {
@@ -222,12 +223,14 @@ export default function Home() {
         onSelectQuery={handleSelectQuery}
         onSaveQuery={handleSaveQuery}
         onUnsaveQuery={handleUnsaveQuery}
+        isOpen={isSidebarOpen}
+        setIsOpen={setIsSidebarOpen}
       />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Header */}
-        <Header isConnected={isConnected} dbName={dbConfig.database} />
+        <Header isConnected={isConnected} dbName={dbConfig.database} setIsSidebarOpen={setIsSidebarOpen} />
 
         {/* Scrollable Content */}
         <main className="flex-1 overflow-y-auto">

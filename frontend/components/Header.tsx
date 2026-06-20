@@ -1,26 +1,22 @@
 import React, { useState } from "react";
-import { Menu, Database, ChevronDown, Eye, Moon, Sun } from "lucide-react";
+import { Menu, Database, ChevronDown } from "lucide-react";
 
 interface HeaderProps {
   isConnected: boolean;
   dbName: string;
+  setIsSidebarOpen: (open: boolean) => void;
 }
 
-export default function Header({ isConnected, dbName }: HeaderProps) {
-  const [isDark, setIsDark] = useState(false);
+export default function Header({ isConnected, dbName, setIsSidebarOpen }: HeaderProps) {
   const [showDbSelector, setShowDbSelector] = useState(false);
-
-  const toggleTheme = () => {
-    const html = document.documentElement;
-    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    html.setAttribute("data-theme", next);
-    setIsDark(next === "dark");
-  };
 
   return (
     <header className="h-16 flex items-center justify-between px-4 sm:px-6 border-b-2 border-black bg-card flex-shrink-0 gap-3 relative z-30">
       <div className="flex items-center gap-3 min-w-0">
-        <button className="btn-icon lg:hidden">
+        <button
+          className="btn-icon lg:hidden"
+          onClick={() => setIsSidebarOpen(true)}
+        >
           <Menu className="w-5 h-5" />
         </button>
 
@@ -54,14 +50,6 @@ export default function Header({ isConnected, dbName }: HeaderProps) {
         >
           <span className="pill-dot" /> {isConnected ? "Connected" : "Disconnected"}
         </span>
-
-        <button
-          onClick={toggleTheme}
-          className="switch-track"
-          aria-label="Toggle dark mode"
-        >
-          <span className="switch-thumb" />
-        </button>
 
         <div className="w-[2px] h-6 bg-black hidden sm:block" />
 

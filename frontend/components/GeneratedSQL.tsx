@@ -24,7 +24,7 @@ export default function GeneratedSQL({ sql }: GeneratedSQLProps) {
           <span className="badge badge-amber bg-[#fef08a] text-black font-extrabold border-2 border-black rounded-full shadow-[2px_2px_0px_rgba(0,0,0,1)]">
             <Terminal className="w-3.5 h-3.5 text-black stroke-2" /> SQL
           </span>
-          <span className="badge badge-teal bg-[#a1a8f7] text-black font-extrabold border-2 border-black rounded-full shadow-[2px_2px_0px_rgba(0,0,0,1)]">
+          <span className="badge badge-teal text-black font-extrabold border-2 border-black rounded-full shadow-[2px_2px_0px_rgba(0,0,0,1)]" style={{ backgroundColor: "var(--accent)" }}>
             PostgreSQL
           </span>
         </div>

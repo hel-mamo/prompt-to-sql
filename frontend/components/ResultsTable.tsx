@@ -124,7 +124,7 @@ export default function ResultsTable({ results }: ResultsTableProps) {
           <div className="overflow-x-auto rounded-xl border-2 border-black bg-white shadow-[3px_3px_0px_rgba(0,0,0,1)]">
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ background: "#a1a8f7", borderBottom: "2px solid #000000" }}>
+                <tr style={{ background: "var(--accent)", borderBottom: "2px solid #000000" }}>
                   {columns.map((col) => (
                     <th
                       key={col}
