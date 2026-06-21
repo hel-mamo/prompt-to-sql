@@ -1,11 +1,13 @@
 import React, { useState, useMemo } from "react";
 import { Search, Download, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface ResultsTableProps {
   results: Record<string, unknown>[] | null;
 }
 
 export default function ResultsTable({ results }: ResultsTableProps) {
+  const { t, isRTL } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -79,23 +81,27 @@ export default function ResultsTable({ results }: ResultsTableProps) {
   };
 
   return (
-    <section className="card p-5 sm:p-6 bg-white text-black">
+    <section
+      className="card p-5 sm:p-6 bg-white text-black"
+      dir={isRTL ? "rtl" : "ltr"}
+      style={{ fontFamily: isRTL ? "'Noto Sans Arabic', sans-serif" : undefined }}
+    >
       <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
         <div>
-          <h2 className="font-display font-extrabold text-base text-black">Results</h2>
+          <h2 className="font-display font-extrabold text-base text-black">{t.results}</h2>
           <p className="text-xs text-gray-500 font-bold">
             {results
-              ? `${filteredAndSorted.length} rows`
-              : "Run a query to see results"}
+              ? `${filteredAndSorted.length} ${t.rows}`
+              : t.runQueryToSeeResults}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-black stroke-2" />
+            <Search className={`w-4 h-4 absolute ${isRTL ? "right-3" : "left-3"} top-1/2 -translate-y-1/2 text-black stroke-2`} />
             <input
-              className="input pl-9 !py-2 w-44 sm:w-56 rounded-full border-2 border-black bg-white shadow-[2px_2px_0px_rgba(0,0,0,1)] focus:translate-y-[-1px] focus:shadow-[3px_3px_0px_rgba(0,0,0,1)] text-black font-bold"
+              className={`input ${isRTL ? "pr-9" : "pl-9"} !py-2 w-44 sm:w-56 rounded-full border-2 border-black bg-white shadow-[2px_2px_0px_rgba(0,0,0,1)] focus:translate-y-[-1px] focus:shadow-[3px_3px_0px_rgba(0,0,0,1)] text-black font-bold`}
               type="text"
-              placeholder="Search results..."
+              placeholder={t.searchResults}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -108,7 +114,7 @@ export default function ResultsTable({ results }: ResultsTableProps) {
             disabled={!results || results.length === 0}
             className="btn btn-secondary btn-neo-white font-bold text-black border-2 border-black"
           >
-            <Download className="w-4 h-4 text-black stroke-2" /> Export CSV
+            <Download className="w-4 h-4 text-black stroke-2" /> {t.exportCSV}
           </button>
         </div>
       </div>
@@ -122,7 +128,7 @@ export default function ResultsTable({ results }: ResultsTableProps) {
       ) : (
         <>
           <div className="overflow-x-auto rounded-xl border-2 border-black bg-white shadow-[3px_3px_0px_rgba(0,0,0,1)]">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm" style={{ direction: "ltr" }}>
               <thead>
                 <tr style={{ background: "var(--accent)", borderBottom: "2px solid #000000" }}>
                   {columns.map((col) => (
@@ -156,7 +162,7 @@ export default function ResultsTable({ results }: ResultsTableProps) {
                       colSpan={columns.length}
                       className="px-4 py-8 text-center text-gray-500 font-bold"
                     >
-                      No matching rows
+                      {t.noMatchingRows}
                     </td>
                   </tr>
                 )}
@@ -167,8 +173,8 @@ export default function ResultsTable({ results }: ResultsTableProps) {
           <div className="flex items-center justify-between mt-5 flex-wrap gap-2">
             <span className="text-xs text-gray-500 font-bold">
               {filteredAndSorted.length > 0
-                ? `Showing ${start + 1}–${Math.min(start + pageSize, filteredAndSorted.length)} of ${filteredAndSorted.length} rows`
-                : "No rows"}
+                ? `${t.showing} ${start + 1}–${Math.min(start + pageSize, filteredAndSorted.length)} ${t.of} ${filteredAndSorted.length} ${t.rows}`
+                : t.noMatchingRows}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -179,7 +185,7 @@ export default function ResultsTable({ results }: ResultsTableProps) {
                 <ChevronLeft className="w-4 h-4 text-black stroke-2" />
               </button>
               <span className="text-xs font-extrabold text-black px-2">
-                Page {validPage} of {totalPages}
+                {t.page} {validPage} {t.of} {totalPages}
               </span>
               <button
                 onClick={() => setCurrentPage(Math.min(totalPages, validPage + 1))}

@@ -66,6 +66,26 @@ h1, h2, h3, h4, h5, h6 {
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
 }
 
+/* ========== RTL (ARABIC) SUPPORT ========== */
+[dir="rtl"] body,
+[dir="rtl"] .btn,
+[dir="rtl"] .field-label,
+[dir="rtl"] .chip,
+[dir="rtl"] .nav-link,
+[dir="rtl"] .nav-section-title {
+  font-family: "Noto Sans Arabic", "Inter", sans-serif;
+}
+
+[dir="rtl"] .nav-link {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+[dir="rtl"] .step-label {
+  font-family: "Noto Sans Arabic", "Inter", sans-serif;
+}
+
+
 /* ========== BACKGROUND GLOW & GRID ========== */
 .bg-glow {
   position: fixed;

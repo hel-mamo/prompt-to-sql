@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useState } from "react";
 import {
   generateSQL,
   executeSQLQuery,
@@ -18,6 +19,7 @@ import GeneratedSQL from "@/components/GeneratedSQL";
 import ResultsTable from "@/components/ResultsTable";
 import Stepper from "@/components/Stepper";
 import Toast from "@/components/Toast";
+import { useLanguage } from "@/lib/LanguageContext";
 
 export interface QueryItem {
   id: string;
@@ -32,6 +34,8 @@ export interface QueryItem {
 }
 
 export default function Home() {
+  const { t, isRTL } = useLanguage();
+
   const [isConnected, setIsConnected] = useState(false);
   const [dbConfig, setDbConfig] = useState({
     database_type: "postgresql",
@@ -80,7 +84,7 @@ export default function Home() {
 
   const handleTestConnection = async () => {
     if (!dbConfig.host) {
-      setConnectionError("Host is required");
+      setConnectionError(t.hostRequired);
       return;
     }
     setConnectionError("");
@@ -88,9 +92,9 @@ export default function Home() {
 
     try {
       await testDatabaseConnection(dbConfig);
-      showToast("Connection test passed", "success");
+      showToast(t.connectionTestPassed, "success");
     } catch (err) {
-      showToast("Connection test failed: " + (err as Error).message, "error");
+      showToast(t.connectionTestFailed + (err as Error).message, "error");
     } finally {
       setLoading(false);
     }
@@ -98,7 +102,7 @@ export default function Home() {
 
   const handleConnectDatabase = async () => {
     if (!dbConfig.host) {
-      setConnectionError("Host is required");
+      setConnectionError(t.hostRequired);
       return;
     }
     setConnectionError("");
@@ -108,9 +112,9 @@ export default function Home() {
       await testDatabaseConnection(dbConfig);
       setIsConnected(true);
       setCurrentStep(2);
-      showToast(`Connected to ${dbConfig.database}`, "success");
+      showToast(`${t.connectedTo}${dbConfig.database}`, "success");
     } catch (err) {
-      showToast("Connection failed: " + (err as Error).message, "error");
+      showToast(t.connectionFailed + (err as Error).message, "error");
     } finally {
       setLoading(false);
     }
@@ -118,7 +122,7 @@ export default function Home() {
 
   const handleGenerateSQL = async () => {
     if (!question.trim()) {
-      showToast("Enter a question first", "error");
+      showToast(t.enterQuestionFirst, "error");
       return;
     }
 
@@ -131,10 +135,10 @@ export default function Home() {
       }
       setSqlGenerated(true);
       setCurrentStep(3);
-      showToast("SQL generated", "success");
+      showToast(t.sqlGenerated, "success");
       await loadHistory();
     } catch (err) {
-      showToast("Failed to generate SQL: " + (err as Error).message, "error");
+      showToast(t.failedToGenerateSQL + (err as Error).message, "error");
     } finally {
       setLoading(false);
     }
@@ -152,10 +156,10 @@ export default function Home() {
         setActiveQueryId(response.id);
       }
       setCurrentStep(4);
-      showToast(`Query executed · ${response.row_count} rows returned`, "success");
+      showToast(`${t.queryExecuted}${response.row_count}${t.rowsReturned}`, "success");
       await loadHistory();
     } catch (err) {
-      showToast("Query failed: " + (err as Error).message, "error");
+      showToast(t.queryFailed + (err as Error).message, "error");
     } finally {
       setLoading(false);
     }
@@ -176,26 +180,26 @@ export default function Home() {
     }
 
     setCurrentStep(3);
-    showToast("Loaded query from history", "info");
+    showToast(t.loadedQueryFromHistory, "info");
   };
 
   const handleSaveQuery = async (id: string, name: string) => {
     try {
       await saveQuery(id, name);
-      showToast("Query bookmarked", "success");
+      showToast(t.queryBookmarked, "success");
       await loadHistory();
     } catch (err) {
-      showToast("Failed to save query: " + (err as Error).message, "error");
+      showToast(t.failedToSaveQuery + (err as Error).message, "error");
     }
   };
 
   const handleUnsaveQuery = async (id: string) => {
     try {
       await unsaveQuery(id);
-      showToast("Removed bookmark", "info");
+      showToast(t.removedBookmark, "info");
       await loadHistory();
     } catch (err) {
-      showToast("Failed to unsave query: " + (err as Error).message, "error");
+      showToast(t.failedToUnsaveQuery + (err as Error).message, "error");
     }
   };
 
@@ -206,11 +210,14 @@ export default function Home() {
     setQueryResults(null);
     setActiveQueryId(null);
     setCurrentStep(isConnected ? 2 : 1);
-    showToast("Started a new query", "info");
+    showToast(t.startedNewQuery, "info");
   };
 
   return (
-    <div className="relative z-10 flex h-screen overflow-hidden bg-app text-primary">
+    <div
+      className="relative z-10 flex h-screen overflow-hidden bg-app text-primary"
+      dir={isRTL ? "rtl" : "ltr"}
+    >
       <div className="bg-grid"></div>
       <div className="bg-glow"></div>
 
@@ -267,8 +274,11 @@ export default function Home() {
             {/* Results Table */}
             <ResultsTable results={queryResults} />
 
-            <p className="text-center text-xs text-muted py-4">
-              QueryMind AI · powered by Next.js 15 + AI
+            <p
+              className="text-center text-xs text-muted py-4"
+              style={{ fontFamily: isRTL ? "'Noto Sans Arabic', sans-serif" : undefined }}
+            >
+              {t.footer}
             </p>
           </div>
         </main>

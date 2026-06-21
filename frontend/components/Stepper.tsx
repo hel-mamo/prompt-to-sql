@@ -1,20 +1,27 @@
 import React from "react";
 import { Plug, MessageCircle, Sparkles, Play } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface StepperProps {
   currentStep: number;
 }
 
-const STEPS = [
-  { id: 1, label: "Connect", icon: Plug },
-  { id: 2, label: "Ask", icon: MessageCircle },
-  { id: 3, label: "Generate", icon: Sparkles },
-  { id: 4, label: "Execute", icon: Play },
-];
-
 export default function Stepper({ currentStep }: StepperProps) {
+  const { t, isRTL } = useLanguage();
+
+  const STEPS = [
+    { id: 1, label: t.connect, icon: Plug },
+    { id: 2, label: t.ask, icon: MessageCircle },
+    { id: 3, label: t.generate, icon: Sparkles },
+    { id: 4, label: t.execute, icon: Play },
+  ];
+
   return (
-    <div className="card px-4 sm:px-6 py-4">
+    <div
+      className="card px-4 sm:px-6 py-4"
+      dir={isRTL ? "rtl" : "ltr"}
+      style={{ fontFamily: isRTL ? "'Noto Sans Arabic', sans-serif" : undefined }}
+    >
       <div className="flex items-center">
         {STEPS.map((step, idx) => (
           <React.Fragment key={step.id}>

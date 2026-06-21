@@ -1,5 +1,6 @@
 import React from "react";
 import { Server, Eye, EyeOff, Zap, PlugZap, AlertTriangle } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface DatabaseConnectionProps {
   config: Record<string, string | number>;
@@ -22,20 +23,26 @@ export default function DatabaseConnection({
   showPassword,
   onTogglePassword,
 }: DatabaseConnectionProps) {
+  const { t, isRTL } = useLanguage();
+
   const handleChange = (field: string, value: string | number) => {
     onConfigChange({ ...config, [field]: value });
   };
 
   return (
-    <section className="card p-5 sm:p-6 bg-white">
+    <section
+      className="card p-5 sm:p-6 bg-white"
+      dir={isRTL ? "rtl" : "ltr"}
+      style={{ fontFamily: isRTL ? "'Noto Sans Arabic', sans-serif" : undefined }}
+    >
       <div className="flex items-start justify-between mb-5 gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border-2 border-black shadow-[2px_2px_0px_rgba(0,0,0,1)]" style={{ backgroundColor: "var(--accent)" }}>
             <Server className="w-4.5 h-4.5 text-black" />
           </div>
           <div>
-            <h2 className="font-display font-extrabold text-base text-black">Database connection</h2>
-            <p className="text-xs text-gray-500 font-bold">PostgreSQL — credentials are encrypted</p>
+            <h2 className="font-display font-extrabold text-base text-black">{t.databaseConnection}</h2>
+            <p className="text-xs text-gray-500 font-bold">{t.postgresCredentials}</p>
           </div>
         </div>
       </div>
@@ -49,7 +56,7 @@ export default function DatabaseConnection({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2">
-          <label className="field-label text-black">Host</label>
+          <label className="field-label text-black">{t.host}</label>
           <input
             className="input"
             type="text"
@@ -59,7 +66,7 @@ export default function DatabaseConnection({
           />
         </div>
         <div>
-          <label className="field-label text-black">Port</label>
+          <label className="field-label text-black">{t.port}</label>
           <input
             className="input"
             type="number"
@@ -69,7 +76,7 @@ export default function DatabaseConnection({
           />
         </div>
         <div className="lg:col-span-2">
-          <label className="field-label text-black">Database</label>
+          <label className="field-label text-black">{t.database}</label>
           <input
             className="input"
             type="text"
@@ -79,7 +86,7 @@ export default function DatabaseConnection({
           />
         </div>
         <div className="lg:col-span-2">
-          <label className="field-label text-black">Username</label>
+          <label className="field-label text-black">{t.username}</label>
           <input
             className="input"
             type="text"
@@ -89,18 +96,18 @@ export default function DatabaseConnection({
           />
         </div>
         <div className="lg:col-span-3 relative">
-          <label className="field-label text-black">Password</label>
+          <label className="field-label text-black">{t.password}</label>
           <input
             className="input pr-10"
             type={showPassword ? "text" : "password"}
-            placeholder="Enter password"
+            placeholder={t.enterPassword}
             value={config.password}
             onChange={(e) => handleChange("password", e.target.value)}
           />
           <button
             type="button"
             onClick={onTogglePassword}
-            className="absolute right-3 top-[2.15rem] text-black hover:text-gray-700"
+            className={`absolute ${isRTL ? "left-3" : "right-3"} top-[2.15rem] text-black hover:text-gray-700`}
           >
             {showPassword ? (
               <EyeOff className="w-4 h-4 stroke-[2.5]" />
@@ -117,14 +124,14 @@ export default function DatabaseConnection({
           disabled={loading}
           className="btn btn-secondary font-bold text-black btn-neo-white"
         >
-          <Zap className="w-4 h-4 text-black stroke-2" /> {loading ? "Testing..." : "Test connection"}
+          <Zap className="w-4 h-4 text-black stroke-2" /> {loading ? t.testing : t.testConnection}
         </button>
         <button
           onClick={onConnect}
           disabled={loading}
           className="btn btn-primary font-bold text-black btn-neo-green"
         >
-          <PlugZap className="w-4 h-4 text-black stroke-2" /> {loading ? "Connecting..." : "Connect database"}
+          <PlugZap className="w-4 h-4 text-black stroke-2" /> {loading ? t.connecting : t.connectDatabase}
         </button>
       </div>
     </section>
