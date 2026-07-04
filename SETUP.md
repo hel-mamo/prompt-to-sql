@@ -1,5 +1,21 @@
 # Setup Instructions
 
+## Docker Setup
+
+Start the full stack with one command:
+
+```bash
+docker compose up --build
+```
+
+This brings up:
+- Frontend at `http://localhost:3000`
+- Backend at `http://localhost:8000`
+- pgAdmin at `http://localhost:5050`
+- Postgres at `localhost:5432`
+
+If you use Google login, make sure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set in the root `.env` file before starting the stack.
+
 ## Backend Setup
 
 1. **Install dependencies:**
