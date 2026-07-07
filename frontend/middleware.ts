@@ -9,6 +9,6 @@ export const config = {
      * - favicon.ico
      * - api/auth      (NextAuth endpoints)
      */
-    "/((?!_next/static|_next/image|favicon.ico|api/auth).*)",
+     "/((?!_next/static|_next/image|favicon.ico|api/auth|landing.html).*)",
   ],
 };
