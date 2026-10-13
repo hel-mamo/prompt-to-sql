@@ -39,7 +39,9 @@ def initialize_querymind_db():
         result = conn.execute(text("SELECT 1 FROM pg_database WHERE datname='querymind_app'"))
         exists = result.scalar() is not None
         if not exists:
-            conn.execution_options(isolation_level="AUTOCOMMIT").execute(text("CREATE DATABASE querymind_app"))
+            autocommit_engine = create_engine(base_url, isolation_level="AUTOCOMMIT")
+            with autocommit_engine.connect() as create_conn:
+                create_conn.execute(text("CREATE DATABASE querymind_app"))
             print("🚀 Created querymind_app database.")
         else:
             print("✅ querymind_app database already exists.")
@@ -47,4 +49,4 @@ def initialize_querymind_db():
     # 2. Create tables inside querymind_app database
     from models.query import Base
     Base.metadata.create_all(bind=querymind_engine)
-    print("✅ querymind_app database tables initialized.")
+    print("✅ querymind_app database tables initialized.")

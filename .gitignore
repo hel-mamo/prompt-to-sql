@@ -38,3 +38,5 @@ Thumbs.db
 
 # Local planning notes
 /todo
+
+.env
