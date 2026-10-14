@@ -2,9 +2,18 @@ import React from "react";
 import { Server, Eye, EyeOff, Zap, PlugZap, AlertTriangle } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 
+export interface DatabaseConnectionConfig {
+  database_type: string;
+  host: string;
+  port: number;
+  database: string;
+  username: string;
+  password: string;
+}
+
 interface DatabaseConnectionProps {
-  config: Record<string, string | number>;
-  onConfigChange: (config: Record<string, string | number>) => void;
+  config: DatabaseConnectionConfig;
+  onConfigChange: (config: DatabaseConnectionConfig) => void;
   onTest: () => void;
   onConnect: () => void;
   loading: boolean;
@@ -25,7 +34,10 @@ export default function DatabaseConnection({
 }: DatabaseConnectionProps) {
   const { t, isRTL } = useLanguage();
 
-  const handleChange = (field: string, value: string | number) => {
+  const handleChange = <K extends keyof DatabaseConnectionConfig>(
+    field: K,
+    value: DatabaseConnectionConfig[K]
+  ) => {
     onConfigChange({ ...config, [field]: value });
   };
 

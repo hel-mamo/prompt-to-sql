@@ -19,7 +19,7 @@ export async function healthCheck() {
   }
 }
 
-export async function testDatabaseConnection(config: Record<string, unknown>) {
+export async function testDatabaseConnection(config: object) {
   const res = await fetch(`${API_BASE_URL}/database/test`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -36,7 +36,7 @@ export async function testDatabaseConnection(config: Record<string, unknown>) {
 
 export async function generateSQL(
   question: string,
-  dbConfig: Record<string, unknown>
+  dbConfig: object
 ) {
   const res = await fetch(`${API_BASE_URL}/sql/generate`, {
     method: "POST",
@@ -57,7 +57,7 @@ export async function generateSQL(
 
 export async function executeSQLQuery(
   question: string,
-  dbConfig: Record<string, unknown>
+  dbConfig: object
 ) {
   const res = await fetch(`${API_BASE_URL}/sql/execute`, {
     method: "POST",

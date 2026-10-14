@@ -311,4 +311,8 @@ export const translations = {
   },
 } as const;
 
-export type TranslationKeys = typeof translations.EN;
+type TranslationValue<T> = T extends readonly string[] ? readonly string[] : string;
+
+export type TranslationKeys = {
+  [K in keyof typeof translations.EN]: TranslationValue<typeof translations.EN[K]>;
+};

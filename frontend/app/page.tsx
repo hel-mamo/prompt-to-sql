@@ -13,7 +13,9 @@ import {
 } from "@/services/api";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import DatabaseConnection from "@/components/DatabaseConnection";
+import DatabaseConnection, {
+  type DatabaseConnectionConfig,
+} from "@/components/DatabaseConnection";
 import QueryPanel from "@/components/QueryPanel";
 import GeneratedSQL from "@/components/GeneratedSQL";
 import ResultsTable from "@/components/ResultsTable";
@@ -37,7 +39,7 @@ export default function Home() {
   const { t, isRTL } = useLanguage();
 
   const [isConnected, setIsConnected] = useState(false);
-  const [dbConfig, setDbConfig] = useState({
+  const [dbConfig, setDbConfig] = useState<DatabaseConnectionConfig>({
     database_type: "postgresql",
     host: "",
     port: 5432,
