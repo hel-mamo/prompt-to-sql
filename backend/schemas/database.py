@@ -20,3 +20,4 @@ class ExecuteSQLRequest(BaseModel):
     question: str
     database_config: DatabaseConfig
     query_id: Optional[uuid.UUID] = None
+    sql: Optional[str] = None

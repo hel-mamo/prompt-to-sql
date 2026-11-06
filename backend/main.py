@@ -54,7 +54,7 @@ def sql_generate(
         request.database_config
     )
 
-    sql = generate_sql(
+    sql = request.sql.strip() if request.sql else generate_sql(
         request.question,
         engine
     )

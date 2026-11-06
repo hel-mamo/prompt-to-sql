@@ -155,7 +155,7 @@ export default function Home() {
     setExecutionError("");
     setQueryResults(null);
     try {
-      const response = await executeSQLQuery(question, dbConfig, activeQueryId);
+      const response = await executeSQLQuery(question, dbConfig, activeQueryId, generatedSQL);
       setGeneratedSQL(response.sql);
       setQueryResults(response.data);
       if (response.id) {
@@ -279,7 +279,7 @@ export default function Home() {
             />
 
             {/* Generated SQL */}
-            <GeneratedSQL sql={generatedSQL} />
+            <GeneratedSQL sql={generatedSQL} onSqlChange={setGeneratedSQL} />
 
             {/* Results Table */}
             <ResultsTable results={queryResults} error={executionError} />

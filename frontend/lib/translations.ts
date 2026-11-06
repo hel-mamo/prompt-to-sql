@@ -65,6 +65,8 @@ export const translations = {
 
     // GeneratedSQL
     copySQL: "Copy SQL",
+    editSQL: "Edit SQL",
+    saveSQL: "Save SQL",
     copied: "Copied!",
     collapse: "Collapse",
     expand: "Expand",
@@ -168,6 +170,8 @@ export const translations = {
 
     // GeneratedSQL
     copySQL: "Copier le SQL",
+    editSQL: "Modifier le SQL",
+    saveSQL: "Enregistrer le SQL",
     copied: "Copié !",
     collapse: "Réduire",
     expand: "Développer",
@@ -271,6 +275,8 @@ export const translations = {
 
     // GeneratedSQL
     copySQL: "نسخ SQL",
+    editSQL: "تعديل SQL",
+    saveSQL: "حفظ SQL",
     copied: "تم النسخ!",
     collapse: "طيّ",
     expand: "توسيع",
