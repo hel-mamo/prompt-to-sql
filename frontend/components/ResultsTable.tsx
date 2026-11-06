@@ -4,9 +4,10 @@ import { useLanguage } from "@/lib/LanguageContext";
 
 interface ResultsTableProps {
   results: Record<string, unknown>[] | null;
+  error?: string;
 }
 
-export default function ResultsTable({ results }: ResultsTableProps) {
+export default function ResultsTable({ results, error }: ResultsTableProps) {
   const { t, isRTL } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -119,7 +120,13 @@ export default function ResultsTable({ results }: ResultsTableProps) {
         </div>
       </div>
 
-      {!results ? (
+      {error ? (
+        <div className="fade-mask min-h-32 rounded-xl border-2 border-black bg-white">
+          <p className="p-6 text-center font-mono text-sm font-bold text-red-600 whitespace-pre-wrap">
+            {error}
+          </p>
+        </div>
+      ) : !results ? (
         <div className="space-y-3">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="skeleton h-10 w-full" />

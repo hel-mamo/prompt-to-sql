@@ -52,6 +52,7 @@ export default function Home() {
   const [generatedSQL, setGeneratedSQL] = useState("");
   const [sqlGenerated, setSqlGenerated] = useState(false);
   const [queryResults, setQueryResults] = useState<Record<string, unknown>[] | null>(null);
+  const [executionError, setExecutionError] = useState("");
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
@@ -129,6 +130,7 @@ export default function Home() {
     }
 
     setLoading(true);
+    setExecutionError("");
     try {
       const response = await generateSQL(question, dbConfig);
       setGeneratedSQL(response.sql);
@@ -150,8 +152,10 @@ export default function Home() {
     if (!sqlGenerated) return;
 
     setLoading(true);
+    setExecutionError("");
+    setQueryResults(null);
     try {
-      const response = await executeSQLQuery(question, dbConfig);
+      const response = await executeSQLQuery(question, dbConfig, activeQueryId);
       setGeneratedSQL(response.sql);
       setQueryResults(response.data);
       if (response.id) {
@@ -161,7 +165,9 @@ export default function Home() {
       showToast(`${t.queryExecuted}${response.row_count}${t.rowsReturned}`, "success");
       await loadHistory();
     } catch (err) {
-      showToast(t.queryFailed + (err as Error).message, "error");
+      const message = t.queryFailed + (err as Error).message;
+      setExecutionError(message);
+      showToast(message, "error");
     } finally {
       setLoading(false);
     }
@@ -172,6 +178,7 @@ export default function Home() {
     setGeneratedSQL(query.generated_sql);
     setSqlGenerated(true);
     setQueryResults(null);
+    setExecutionError("");
     setActiveQueryId(query.id);
 
     if (query.database_name) {
@@ -210,6 +217,7 @@ export default function Home() {
     setGeneratedSQL("");
     setSqlGenerated(false);
     setQueryResults(null);
+    setExecutionError("");
     setActiveQueryId(null);
     setCurrentStep(isConnected ? 2 : 1);
     showToast(t.startedNewQuery, "info");
@@ -274,7 +282,7 @@ export default function Home() {
             <GeneratedSQL sql={generatedSQL} />
 
             {/* Results Table */}
-            <ResultsTable results={queryResults} />
+            <ResultsTable results={queryResults} error={executionError} />
 
             <p
               className="text-center text-xs text-muted py-4"
