@@ -5,25 +5,17 @@ from services.schema_service import (
 
 from services.openrouter import ask_llm
 
+
 def clean_sql(sql):
+    sql = sql.replace("```sql", "")
+    sql = sql.replace("```", "")
+    return sql.strip()
 
-            sql = sql.replace(
-                "```sql",
-                ""
-            )
-
-            sql = sql.replace(
-                "```",
-                ""
-            )
-
-            return sql.strip()
 
 def generate_sql(
     question,
     engine
 ):
-
     schema = extract_schema(engine)
 
     schema_context = schema_to_text(schema)
@@ -52,3 +44,24 @@ Question:
     sql = ask_llm(prompt)
     return clean_sql(sql)
 
+
+def explain_query_error(question, sql, error):
+    prompt = f"""
+You are a helpful PostgreSQL support assistant.
+
+Explain the query execution error below in simple, human-readable language.
+Tell the user what most likely went wrong and give one practical next step.
+Do not mention internal implementation details or speculate beyond the error.
+Keep the response under 100 words.
+
+User question:
+{question}
+
+SQL:
+{sql}
+
+Database error:
+{error}
+"""
+
+    return ask_llm(prompt)

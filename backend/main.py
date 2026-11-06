@@ -1,4 +1,4 @@
-from services.sql_generator import generate_sql
+from services.sql_generator import generate_sql, explain_query_error
 from schemas.database import DatabaseConfig, ExecuteSQLRequest, GenerateSQLRequest
 from services.schema_service import extract_schema, schema_to_text
 from services.connection_service import create_db_engine
@@ -204,9 +204,19 @@ def execute_sql(
     except HTTPException:
         raise
     except Exception as e:
+        if "sql" not in locals():
+            raise HTTPException(status_code=400, detail=str(e))
+
+        try:
+            explanation = explain_query_error(request.question, sql, str(e))
+        except Exception as explanation_error:
+            explanation = (
+                f"Query execution failed: {e}. "
+                f"An explanation could not be generated: {explanation_error}"
+            )
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail=explanation
         )
 
 class SaveQueryRequest(BaseModel):
