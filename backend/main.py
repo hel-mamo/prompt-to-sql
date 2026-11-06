@@ -163,20 +163,30 @@ def execute_sql(
         )
         execution_time_ms = int((time.time() - start_time) * 1000)
 
-        # Log query execution
-        query_id = uuid.uuid4()
+        # Update the generated query instead of creating a duplicate history row.
+        query_id = request.query_id or uuid.uuid4()
         db = QueryMindSessionLocal()
         try:
-            log_entry = QueryLog(
-                id=query_id,
-                question=request.question,
-                generated_sql=sql,
-                database_name=request.database_config.database,
-                row_count=len(rows),
-                execution_time_ms=execution_time_ms,
-                is_saved=False
-            )
-            db.add(log_entry)
+            log_entry = db.query(QueryLog).filter(QueryLog.id == query_id).first()
+            if request.query_id and not log_entry:
+                raise HTTPException(status_code=404, detail="Generated query not found")
+
+            if log_entry:
+                log_entry.question = request.question
+                log_entry.generated_sql = sql
+                log_entry.database_name = request.database_config.database
+                log_entry.row_count = len(rows)
+                log_entry.execution_time_ms = execution_time_ms
+            else:
+                db.add(QueryLog(
+                    id=query_id,
+                    question=request.question,
+                    generated_sql=sql,
+                    database_name=request.database_config.database,
+                    row_count=len(rows),
+                    execution_time_ms=execution_time_ms,
+                    is_saved=False
+                ))
             db.commit()
         except Exception as e:
             print(f"Error logging executed query: {e}")
@@ -191,6 +201,8 @@ def execute_sql(
             "data": rows
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=400,

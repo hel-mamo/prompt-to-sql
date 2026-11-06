@@ -57,7 +57,8 @@ export async function generateSQL(
 
 export async function executeSQLQuery(
   question: string,
-  dbConfig: object
+  dbConfig: object,
+  queryId?: string | null
 ) {
   const res = await fetch(`${API_BASE_URL}/sql/execute`, {
     method: "POST",
@@ -65,6 +66,7 @@ export async function executeSQLQuery(
     body: JSON.stringify({
       question,
       database_config: dbConfig,
+      query_id: queryId,
     }),
   });
 

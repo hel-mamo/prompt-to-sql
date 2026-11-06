@@ -1,4 +1,6 @@
 from pydantic import BaseModel
+from typing import Optional
+import uuid
 
 
 class DatabaseConfig(BaseModel):
@@ -17,3 +19,4 @@ class GenerateSQLRequest(BaseModel):
 class ExecuteSQLRequest(BaseModel):
     question: str
     database_config: DatabaseConfig
+    query_id: Optional[uuid.UUID] = None

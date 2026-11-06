@@ -8,7 +8,7 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 
-def ask_llm(prompt: str, model: str = "liquid/lfm-2.5-2.6b:free") -> str:
+def ask_llm(prompt: str, model: str = "nvidia/nemotron-3.5-super-vl:free") -> str:
     headers = {
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
         "Content-Type": "application/json",
